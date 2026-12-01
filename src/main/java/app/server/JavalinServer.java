@@ -1,14 +1,8 @@
 package app.server;
 
 import app.config.TokenSettings;
-import app.controllers.ArticleController;
-import app.controllers.DigestController;
-import app.controllers.SecurityController;
-import app.controllers.SubscriptionController;
-import app.daos.ArticleDAO;
-import app.daos.DigestLogDAO;
-import app.daos.SecurityDAO;
-import app.daos.SubscriptionDAO;
+import app.controllers.*;
+import app.daos.*;
 import app.exceptions.ApiException;
 import io.javalin.Javalin;
 import io.javalin.json.JavalinJackson;
@@ -28,9 +22,17 @@ public class JavalinServer {
         SecurityController securityController = new SecurityController(new SecurityDAO(emf), tokenSettings);
         SubscriptionController subscriptionController = new SubscriptionController(new SubscriptionDAO(emf));
         DigestController digestController = new DigestController(new DigestLogDAO(emf));
+        TopicsController topicsController = new TopicsController(new TopicDAO(emf));
 
         return Javalin.start(config -> {
             config.jetty.port = serverPort;
+            config.bundledPlugins.enableCors( cors -> {
+                cors.addRule(rule -> {
+                    // Husk at tilføje den deployed frontend ip
+                    rule.allowHost("http://localhost:5173");
+                    rule.allowHost("https://newssite.codeshow.dk");
+                });
+            });
 
             config.jsonMapper(new JavalinJackson().updateMapper(mapper ->
                     mapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)));
@@ -43,10 +45,12 @@ public class JavalinServer {
 
             config.routes.get("api/articles", articleController::getArticles, AppRole.ANYONE, AppRole.ADMIN, AppRole.USER);
             config.routes.get("api/articles/{id}", articleController::getById, AppRole.USER, AppRole.ADMIN);
-
             config.routes.delete("api/articles/{id}", articleController::delete, AppRole.ADMIN);
 
+            config.routes.get("api/topics", topicsController::getTopics, AppRole.ANYONE, AppRole.ADMIN, AppRole.USER);
+
             config.routes.post("api/subscriptions", subscriptionController::create, AppRole.USER, AppRole.ADMIN);
+
             config.routes.get("api/subscriptions", subscriptionController::getMine, AppRole.USER, AppRole.ADMIN);
             config.routes.delete("api/subscriptions/{topicName}", subscriptionController::delete, AppRole.USER);
 
