@@ -219,3 +219,5 @@ $RECYCLE.BIN/
 # End of https://www.toptal.com/developers/gitignore/api/java,intellij,maven,windows,osx
 
 .env
+src/test/java/liveServer.http
+src/test/java/request.http
