@@ -55,7 +55,7 @@ public class TopicDAO implements GenericDAO<Topic, Long> {
     public List<Topic> getAll() {
         try (EntityManager em = emf.createEntityManager()) {
             try {
-                TypedQuery<Topic> query = em.createQuery("SELECT f FROM Topic f", Topic.class);
+                TypedQuery<Topic> query = em.createQuery("SELECT t FROM Topic t", Topic.class);
                 return query.getResultList();
             } catch (PersistenceException e) {
                 throw new ApiException(500, "Get Topic failed: " + e.getMessage());

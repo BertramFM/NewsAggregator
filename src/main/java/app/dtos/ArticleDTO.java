@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class ArticleDTO {
-    // Skipping id and externalId from the DTO setter
     @Setter(AccessLevel.NONE)
     private Long id;
 
